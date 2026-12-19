@@ -19,7 +19,7 @@ Step 3
 	Running the script is very simple: 
 	First open the CMD. 
 	Then type: CD Desktop CD Enigma_Testing_2022
-	CD Antenna_Test_Files 
+	cd chime-antenna-tests 
 	Python Measure_S11.py
 
  
