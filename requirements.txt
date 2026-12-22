@@ -4,4 +4,4 @@ matplotlib>=3.6,<4
 numpy>=1.23,<3
 Pillow>=9.2,<13
 PyVISA>=1.13,<2
-scikit-rf>=0.29,<2
+scikit-rf>=0.29,<3
