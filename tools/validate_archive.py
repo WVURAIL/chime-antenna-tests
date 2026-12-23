@@ -19,7 +19,7 @@ S11_PLOT_DIRECTORY = RESULTS_DIRECTORY / "S11_Plots"
 SMITH_CHART_DIRECTORY = RESULTS_DIRECTORY / "Smith_Charts"
 MANIFEST_PATH = REPOSITORY_ROOT / "MANIFEST.csv"
 BASE_COMMIT = "17f0a75895d7c08b6a6a7b51cb56b60b8307041c"
-EXPECTED_TOUCHSTONE_COUNT = 558
+MINIMUM_TOUCHSTONE_COUNT = 558    # what the archive had in 2026. New measurements add to it
 EXPECTED_START_HZ = 10_000_000.0
 EXPECTED_STOP_HZ = 2_000_000_000.0
 EXPECTED_POINT_COUNTS = {201, 401}
@@ -415,10 +415,10 @@ def main() -> int:
     """Run all checks and return a process exit status."""
     errors: list[str] = []
     touchstone_paths = sorted(TOUCHSTONE_DIRECTORY.glob("*.s1p"))
-    if len(touchstone_paths) != EXPECTED_TOUCHSTONE_COUNT:
+    if len(touchstone_paths) < MINIMUM_TOUCHSTONE_COUNT:
         errors.append(
             f"canonical Touchstone count is {len(touchstone_paths)}; "
-            f"expected {EXPECTED_TOUCHSTONE_COUNT}"
+            f"expected at least {MINIMUM_TOUCHSTONE_COUNT}"
         )
 
     touchstone_metadata: dict[str, dict[str, object]] = {}

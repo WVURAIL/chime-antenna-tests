@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class CombinedNetworkTests(unittest.TestCase):
     def test_combined_network_retains_complex_measurements(self):
-        source = REPO_ROOT / "Measure_S.py"
+        source = REPO_ROOT / "scripts" / "Measure_S.py"
         tree = ast.parse(source.read_text(), filename=str(source))
         definitions = [node for node in tree.body
                        if isinstance(node, ast.FunctionDef)

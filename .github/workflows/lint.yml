@@ -18,35 +18,20 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Compile Python utilities
-        run: >-
-          python -m compileall -q
-          Measure_S.py
-          Measure_S11.py
-          graph_Multi_Networks.py
-          plot2networks.py
-          tools
-
       # This validator uses only the standard library unless Pillow is already
       # available. It never imports the hardware acquisition dependencies.
       - name: Validate archived data and manifest
         run: python tools/validate_archive.py
 
-      - name: Install flake8
-        run: python -m pip install flake8
+      - name: Test the scripts without an analyzer
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python -m pip install --requirement requirements.txt
+          python -m unittest discover -s tests
 
-      # Error-level checks only: syntax errors and undefined names. These are
-      # things that are broken regardless of style, so this gate is meaningful
-      # without connecting a network analyzer.
+      # Error-level checks only: syntax errors and undefined names.
       - name: Check for syntax errors and undefined names
-        run: >-
-          flake8 Measure_S.py Measure_S11.py graph_Multi_Networks.py
-          plot2networks.py tools --count --select=E9,F63,F7,F82
-          --show-source --statistics
-
-      # Style is reported but never fails the build.
-      - name: Style report (advisory)
-        run: >-
-          flake8 Measure_S.py Measure_S11.py graph_Multi_Networks.py
-          plot2networks.py tools --count --exit-zero --max-complexity=10
-          --max-line-length=127 --statistics
+        run: |
+          python -m pip install flake8
+          flake8 scripts tools tests --count --select=E9,F63,F7,F82 --show-source --statistics
