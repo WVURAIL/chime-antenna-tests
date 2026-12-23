@@ -286,7 +286,10 @@ def make_row(
             flags.append("unchanged_from_17f0a758")
         provenance = "Preserved from 17f0a758."
 
-    if source_data is None:
+    if source_data is None and snapshot and status not in ("regenerated_valid", "restored_valid"):
+        flags.append("added_after_17f0a758")
+        provenance = "Added after 17f0a758."
+    elif source_data is None:
         flags.append("base_commit_unavailable_or_path_absent")
 
     return {

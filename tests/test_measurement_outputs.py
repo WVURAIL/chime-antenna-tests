@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_functions(filename, namespace):
-    source = ROOT / filename
+    source = ROOT / "scripts" / filename
     tree = ast.parse(source.read_text(), filename=str(source))
     nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef)
              or (isinstance(node, ast.ImportFrom) and node.module == "__future__")]
