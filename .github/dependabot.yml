@@ -17,9 +17,6 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     versioning-strategy: increase-if-necessary
-    # The tested archive-maintenance environment stays unchanged.
-    exclude-paths:
-      - "requirements-lock.txt"
     groups:
       python-minor-and-patch:
         patterns: ["*"]
