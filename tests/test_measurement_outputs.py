@@ -22,7 +22,7 @@ def load_functions(filename, namespace):
 
 class MeasurementOutputTests(unittest.TestCase):
     def test_log_magnitude_uses_ratio_units(self):
-        for filename in ("Measure_S.py", "Measure_S11.py"):
+        for filename in ("measure_two_port_s_parameters.py", "measure_s11.py"):
             with self.subTest(filename=filename):
                 instrument = Mock()
                 instrument.query.side_effect = lambda command: (
@@ -35,7 +35,7 @@ class MeasurementOutputTests(unittest.TestCase):
                 load_functions(filename, namespace)
                 kwargs = dict(vna=instrument, measurement="S11", serial_num="LNA101",
                               start_hz=1e7, stop_hz=2e9, show_plots=False)
-                if filename == "Measure_S.py":
+                if filename == "measure_two_port_s_parameters.py":
                     kwargs["output_directory"] = Path("offline-output")
                 else:
                     kwargs.update(output_power="LOW", plot_directory=Path("offline-output"))
@@ -59,7 +59,7 @@ class MeasurementOutputTests(unittest.TestCase):
                 Frequency=SimpleNamespace(from_f=Mock(return_value=object()))),
             "S_PARAMETERS": ("S11", "S12", "S21", "S22"),
         }
-        load_functions("Measure_S.py", namespace)
+        load_functions("measure_two_port_s_parameters.py", namespace)
         traces = {name: np.array([0.5 + 0.1j, 0.25 - 0.1j])
                   for name in namespace["S_PARAMETERS"]}
         for serial in ("LNA101", "LNA102"):

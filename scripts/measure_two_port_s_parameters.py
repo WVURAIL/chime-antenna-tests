@@ -1,6 +1,6 @@
 """Interactively acquire a complete two-port S-parameter measurement.
 
-This legacy LNA utility is safe to import: hardware is opened only from
+This script for amplifiers is safe to import: hardware is opened only from
 :func:`main`. FieldFox SCPI reference:
 https://helpfiles.keysight.com/csg/FFProgrammingHelpWebHelp/Home.htm
 """
@@ -254,8 +254,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("Results") / "LNA",
-        help="directory for Touchstone files and plots (default: Results/LNA)",
+        default=Path("results") / "lna",
+        help="directory for Touchstone files and plots (default: results/lna)",
     )
     parser.add_argument("--start-hz", type=float, default=DEFAULT_START_HZ)
     parser.add_argument("--stop-hz", type=float, default=DEFAULT_STOP_HZ)

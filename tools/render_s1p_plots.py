@@ -56,13 +56,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--s11-dir",
         type=Path,
-        default=Path("Results") / "S11_Plots",
+        default=Path("results") / "s11-plots",
         help="magnitude-plot output directory",
     )
     parser.add_argument(
         "--smith-dir",
         type=Path,
-        default=Path("Results") / "Smith_Charts",
+        default=Path("results") / "smith-charts",
         help="Smith-chart output directory",
     )
     return parser
