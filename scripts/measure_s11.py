@@ -170,9 +170,9 @@ def _open_vna(args: argparse.Namespace):
 def run_interactive(args: argparse.Namespace) -> None:
     """Run the original prompt-driven antenna measurement workflow."""
     output_root = args.output_root.resolve()
-    touchstone_directory = output_root / "Results" / "Touchstone_Files"
-    s11_plot_directory = output_root / "Results" / "S11_Plots"
-    smith_chart_directory = output_root / "Results" / "Smith_Charts"
+    touchstone_directory = output_root / "results" / "touchstone-files"
+    s11_plot_directory = output_root / "results" / "s11-plots"
+    smith_chart_directory = output_root / "results" / "smith-charts"
     for directory in (
         touchstone_directory,
         s11_plot_directory,
@@ -237,7 +237,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--output-root",
         type=Path,
         default=Path.cwd(),
-        help="repository/output root containing Results (default: current directory)",
+        help="repository/output root containing results (default: current directory)",
     )
     parser.add_argument("--start-hz", type=float, default=DEFAULT_START_HZ)
     parser.add_argument("--stop-hz", type=float, default=DEFAULT_STOP_HZ)

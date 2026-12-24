@@ -13,10 +13,10 @@ import zlib
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-RESULTS_DIRECTORY = REPOSITORY_ROOT / "Results"
-TOUCHSTONE_DIRECTORY = RESULTS_DIRECTORY / "Touchstone_Files"
-S11_PLOT_DIRECTORY = RESULTS_DIRECTORY / "S11_Plots"
-SMITH_CHART_DIRECTORY = RESULTS_DIRECTORY / "Smith_Charts"
+RESULTS_DIRECTORY = REPOSITORY_ROOT / "results"
+TOUCHSTONE_DIRECTORY = RESULTS_DIRECTORY / "touchstone-files"
+S11_PLOT_DIRECTORY = RESULTS_DIRECTORY / "s11-plots"
+SMITH_CHART_DIRECTORY = RESULTS_DIRECTORY / "smith-charts"
 MANIFEST_PATH = REPOSITORY_ROOT / "MANIFEST.csv"
 BASE_COMMIT = "17f0a75895d7c08b6a6a7b51cb56b60b8307041c"
 MINIMUM_TOUCHSTONE_COUNT = 558    # what the archive had in 2026. New measurements add to it
@@ -260,8 +260,8 @@ def validate_duplicates(errors: list[str]) -> None:
 def validate_quarantine(errors: list[str]) -> None:
     """Ensure the known NUL-filled artifacts are preserved outside canonical data."""
     expected_paths = (
-        RESULTS_DIRECTORY / "Corrupt_Artifacts" / "ANT1481H_P2.s1p.nul",
-        RESULTS_DIRECTORY / "Corrupt_Artifacts" / "ANT1481H_P2.jpg.nul",
+        RESULTS_DIRECTORY / "corrupt-artifacts" / "ANT1481H_P2.s1p.nul",
+        RESULTS_DIRECTORY / "corrupt-artifacts" / "ANT1481H_P2.jpg.nul",
     )
     for path in expected_paths:
         if not path.is_file():
@@ -295,7 +295,7 @@ def _manifest_number(
 def validate_manifest(
     touchstone_metadata: dict[str, dict[str, object]], errors: list[str]
 ) -> None:
-    """Verify the manifest covers and fingerprints every Results file."""
+    """Verify the manifest covers and fingerprints every results file."""
     if not MANIFEST_PATH.is_file():
         errors.append("MANIFEST.csv is missing")
         return
@@ -330,9 +330,9 @@ def validate_manifest(
         if path.is_file()
     }
     for path_text in sorted(result_paths.keys() - rows_by_path.keys()):
-        errors.append(f"MANIFEST.csv: missing Results file {path_text}")
+        errors.append(f"MANIFEST.csv: missing results file {path_text}")
     for path_text in sorted(rows_by_path.keys() - result_paths.keys()):
-        errors.append(f"MANIFEST.csv: references missing Results file {path_text}")
+        errors.append(f"MANIFEST.csv: references missing results file {path_text}")
 
     for path_text in sorted(result_paths.keys() & rows_by_path.keys()):
         path = result_paths[path_text]

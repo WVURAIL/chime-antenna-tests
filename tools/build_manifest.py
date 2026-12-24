@@ -1,4 +1,4 @@
-"""Build the deterministic archive manifest for every file under ``Results``."""
+"""Build the deterministic archive manifest for every file under ``results``."""
 
 from __future__ import annotations
 
@@ -31,21 +31,28 @@ HEADERS = [
     "provenance_note",
     "validation_flags",
 ]
+# Folder names at BASE_COMMIT. The base tree is read under these names.
+FOLDERS_AT_BASE = {
+    "results/touchstone-files": "Results/Touchstone_Files",
+    "results/s11-plots": "Results/S11_Plots",
+    "results/smith-charts": "Results/Smith_Charts",
+}
+# Files that also changed folder after BASE_COMMIT.
 MOVED_SOURCES = {
-    "Results/Corrupt_Artifacts/ANT1481H_P2.jpg.nul":
+    "results/corrupt-artifacts/ANT1481H_P2.jpg.nul":
         "Results/Smith_Charts/ANT1481H_P2.jpg",
-    "Results/Corrupt_Artifacts/ANT1481H_P2.s1p.nul":
+    "results/corrupt-artifacts/ANT1481H_P2.s1p.nul":
         "Results/Touchstone_Files/ANT1481H_P2.s1p",
-    "Results/Test_Artifacts/testing_work_P1.s1p":
+    "results/test-artifacts/testing_work_P1.s1p":
         "Results/Touchstone_Files/testing_work_P1.s1p",
-    "Results/Test_Artifacts/testing_work_P2.s1p":
+    "results/test-artifacts/testing_work_P2.s1p":
         "Results/Touchstone_Files/testing_work_P2.s1p",
 }
 REGENERATED_PLOTS = {
-    "Results/S11_Plots/S11_ANT1342H_P1.png",
-    "Results/S11_Plots/S11_ANT1342H_P2.png",
-    "Results/Smith_Charts/ANT1342H_P1.jpg",
-    "Results/Smith_Charts/ANT1342H_P2.jpg",
+    "results/s11-plots/S11_ANT1342H_P1.png",
+    "results/s11-plots/S11_ANT1342H_P2.png",
+    "results/smith-charts/ANT1342H_P1.jpg",
+    "results/smith-charts/ANT1342H_P2.jpg",
 }
 LEGACY_TOUCHSTONE_HEADER = re.compile(
     br"(?m)^# GHz S RI R 50\.0[ \t]*(\r?)$"
@@ -105,6 +112,17 @@ def source_snapshot(repo: Path, base_ref: str) -> dict[str, bytes]:
     return snapshot
 
 
+def path_at_base(relative: str, snapshot: dict[str, bytes]) -> str:
+    """Return the path that a current file had at the base commit."""
+    if relative in MOVED_SOURCES:
+        return MOVED_SOURCES[relative]
+    folder, _, name = relative.rpartition("/")
+    old = f"{FOLDERS_AT_BASE.get(folder, folder)}/{name}"
+    # Some names differ from the base only in upper and lower case.
+    same = [path for path in snapshot if path.lower() == old.lower()]
+    return same[0] if len(same) == 1 else old
+
+
 def identifiers(path: Path) -> tuple[str, str]:
     """Extract an antenna identifier and port where the filename encodes them."""
     name = path.name
@@ -115,8 +133,8 @@ def identifiers(path: Path) -> tuple[str, str]:
     if name.startswith("S11_"):
         name = name[4:]
 
-    antenna_match = re.search(r"(?i)(?:^|_)ANT\d+[A-Z]?", name)
-    antenna = antenna_match.group(0).lstrip("_") if antenna_match else ""
+    antenna_match = re.search(r"(?i)(?:^|_)ANT\d{4}(?!\d)H?", name)
+    antenna = antenna_match.group(0).lstrip("_").upper() if antenna_match else ""
     port_match = re.search(r"(?i)(?:^|_)P([12])(?=$|[^0-9])", name)
     port = f"P{port_match.group(1)}" if port_match else ""
     return antenna, port
@@ -173,22 +191,22 @@ def parse_touchstone(data: bytes) -> tuple[str, int, str, str, list[str]]:
 
 
 def classify(path_string: str) -> tuple[str, str]:
-    """Return the artifact kind and archive status for a Results path."""
+    """Return the artifact kind and archive status for a results path."""
     if path_string.endswith(".s1p.nul"):
         return "corrupt_touchstone_bytes", "quarantined_corrupt"
     if path_string.endswith(".jpg.nul"):
         return "corrupt_smith_chart_bytes", "quarantined_corrupt"
-    if "/Test_Artifacts/" in path_string:
+    if "/test-artifacts/" in path_string:
         return "touchstone_s1p", "test_artifact"
-    if "/Touchstone_Files/" in path_string:
+    if "/touchstone-files/" in path_string:
         return "touchstone_s1p", "canonical_valid"
-    if "/S11_Plots/" in path_string:
+    if "/s11-plots/" in path_string:
         if path_string.endswith("S11_ANT1444H_P1.png"):
             return "s11_plot_png", "restored_valid"
         if path_string in REGENERATED_PLOTS:
             return "s11_plot_png", "regenerated_valid"
         return "s11_plot_png", "reference_plot_valid"
-    if "/Smith_Charts/" in path_string:
+    if "/smith-charts/" in path_string:
         if path_string in REGENERATED_PLOTS:
             return "smith_chart_jpeg", "regenerated_valid"
         return "smith_chart_jpeg", "reference_plot_valid"
@@ -204,7 +222,7 @@ def make_row(
     relative = path.relative_to(repo).as_posix()
     data = path.read_bytes()
     digest = sha256(data)
-    source_relative = MOVED_SOURCES.get(relative, relative)
+    source_relative = path_at_base(relative, snapshot)
     source_data = snapshot.get(source_relative)
     source_digest = sha256(source_data) if source_data is not None else ""
     kind, status = classify(relative)
@@ -313,7 +331,7 @@ def make_row(
 def render_manifest(repo: Path, base_ref: str) -> str:
     """Return the complete manifest as deterministic CSV text."""
     snapshot = source_snapshot(repo, base_ref)
-    paths = sorted(path for path in (repo / "Results").rglob("*") if path.is_file())
+    paths = sorted(path for path in (repo / "results").rglob("*") if path.is_file())
     rows = [make_row(repo, snapshot, path) for path in paths]
     output = io.StringIO(newline="")
     writer = csv.DictWriter(output, fieldnames=HEADERS, lineterminator="\n")
