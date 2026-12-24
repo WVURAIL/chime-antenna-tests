@@ -5,7 +5,7 @@ S11 shows how much of a signal an antenna reflects at each frequency.
 
 ## Results
 
-There are 558 measurements, and each covers 10 MHz to 2 GHz. Of these, 545 are of 252 numbered antennas, each with both ports measured. The other 13 are tests with covered antennas and in the lab.
+There are 554 measurements, and each covers 10 MHz to 2 GHz. Of these, 545 are of 252 numbered antennas, each with both ports measured. Eight are tests with covered antennas. For the last one, `testagain`, nobody noted the antenna.
 Names with `Retest`, `(2)` or `H2`, and names without the `H` after the number, are measurements of their own.
 
 | Folder | What it holds |
@@ -13,9 +13,8 @@ Names with `Retest`, `(2)` or `H2`, and names without the `H` after the number, 
 | [results/touchstone-files](results/touchstone-files/) | The measurements: one `.s1p` file for each port, such as `ANT1342H_P1.s1p` for port 1 of antenna 1342H |
 | [results/s11-plots](results/s11-plots/) | Plots of S11 in dB, for some of them |
 | [results/smith-charts](results/smith-charts/) | Smith charts, for some of them |
-| [results/test-artifacts](results/test-artifacts/), [results/corrupt-artifacts](results/corrupt-artifacts/) | Files that are not antenna measurements: a practice run, and two files that were already damaged |
 
-[MANIFEST.csv](MANIFEST.csv) lists every file with its antenna, port, checksum and history.
+The file for port 2 of ANT1481H was already damaged in 2021, so only its S11 plot is here.
 Many of the older plots say dBm on the axis. The values are in dB.
 
 To read a measurement in Python:
@@ -33,7 +32,8 @@ antenna.plot_s_db()
 | [scripts/measure_s11.py](scripts/measure_s11.py) | Measures S11 of both ports of an antenna and saves the files and plots in `results` |
 | [scripts/measure_two_port_s_parameters.py](scripts/measure_two_port_s_parameters.py) | Measures all four S-parameters of an amplifier |
 | [scripts/compare_measurements.py](scripts/compare_measurements.py) | Plots any number of measurements together |
-| [tools](tools/) | Redraw plots from the measurements, list every file, and check the archive |
+| [scripts/draw_plots.py](scripts/draw_plots.py) | Draws the S11 plot and the Smith chart of a measurement again |
+| [scripts/check_results.py](scripts/check_results.py) | Finds damaged, incomplete and duplicate files in `results` |
 
 `python <script> --help` lists the options. For other bench scripts, see [rf-bench-scripts](https://github.com/WVURAIL/rf-bench-scripts).
 
@@ -80,9 +80,10 @@ The script measures 10 MHz to 2 GHz, like all the measurements here. The calibra
 
 ### 4. Share the results
 
-Add the new files to this repository, and share all of them in Microsoft Teams. First, update the list of files and check the archive:
+First, check the new files:
 
 ```sh
-python tools/build_manifest.py
-python tools/validate_archive.py
+python scripts/check_results.py
 ```
+
+Then add them to this repository, and share all of them in Microsoft Teams.

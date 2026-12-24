@@ -1,4 +1,4 @@
-"""Regenerate S11 magnitude and Smith-chart images from Touchstone files."""
+"""Draw the S11 plot and the Smith chart of measurements again."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ def render(
     s11_directory: Path,
     smith_directory: Path,
 ) -> tuple[Path, Path]:
-    """Render both canonical plot types for a one-port Touchstone file."""
+    """Draw both plots of a one-port Touchstone file."""
     network = rf.Network(str(touchstone_path))
     if network.nports != 1:
         raise ValueError(f"{touchstone_path} is not a one-port network")
@@ -51,25 +51,25 @@ def build_parser() -> argparse.ArgumentParser:
         "files",
         type=Path,
         nargs="+",
-        help="one-port Touchstone files to render",
+        help="one-port Touchstone files to draw",
     )
     parser.add_argument(
         "--s11-dir",
         type=Path,
         default=Path("results") / "s11-plots",
-        help="magnitude-plot output directory",
+        help="folder for the S11 plots",
     )
     parser.add_argument(
         "--smith-dir",
         type=Path,
         default=Path("results") / "smith-charts",
-        help="Smith-chart output directory",
+        help="folder for the Smith charts",
     )
     return parser
 
 
 def main() -> None:
-    """Render each requested one-port file."""
+    """Draw the plots of every file."""
     args = build_parser().parse_args()
     for touchstone_path in args.files:
         s11_path, smith_path = render(

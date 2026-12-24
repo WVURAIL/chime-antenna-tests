@@ -1,7 +1,5 @@
-# Compatible ranges for the archived acquisition and plotting utilities.
-# A VISA vendor backend/driver must be installed separately for hardware access.
+# Packages for the scripts. The analyzer also needs a VISA library (see README.md).
 matplotlib>=3.6,<4
 numpy>=1.23,<3
-Pillow>=9.2,<14
 PyVISA>=1.13,<2
 scikit-rf>=0.29,<3

@@ -1,27 +1,21 @@
-name: Validate archive
+name: Check
 
 on:
   push:
   pull_request:
 
 jobs:
-  validate:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          # Manifest provenance compares current artifacts with the archive's
-          # pre-correction base commit, so CI needs the complete history.
-          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
-      # This validator uses only the standard library unless Pillow is already
-      # available. It never imports the hardware acquisition dependencies.
-      - name: Validate archived data and manifest
-        run: python tools/validate_archive.py
+      - name: Check the results
+        run: python scripts/check_results.py
 
       - name: Test the scripts without an analyzer
         env:
@@ -34,4 +28,4 @@ jobs:
       - name: Check for syntax errors and undefined names
         run: |
           python -m pip install flake8
-          flake8 scripts tools tests --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 scripts tests --count --select=E9,F63,F7,F82 --show-source --statistics
