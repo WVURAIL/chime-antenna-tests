@@ -3,6 +3,9 @@
 The module is safe to import: hardware is opened only from :func:`main`.
 FieldFox SCPI reference:
 https://helpfiles.keysight.com/csg/FFProgrammingHelpWebHelp/Home.htm
+
+Pranav Sanghavi and Joseph Shepard wrote the first version in 2021.
+Kholoud Khairy and Kevin Bandura also worked on it.
 """
 
 from __future__ import annotations
@@ -105,7 +108,6 @@ def _save_antenna_port(
     stop_hz: float,
     touchstone_directory: Path,
     s11_plot_directory: Path,
-    smith_chart_directory: Path,
     show_plots: bool,
 ) -> None:
     """Acquire and save one antenna port."""
@@ -129,14 +131,6 @@ def _save_antenna_port(
     )
     print(network)
     network.write_touchstone(filename=serial_num, dir=str(touchstone_directory))
-
-    figure, axis = plt.subplots()
-    network.plot_s_smith(ax=axis)
-    axis.set_title(f"{serial_num} Smith Chart")
-    figure.savefig(smith_chart_directory / f"{serial_num}.jpg", bbox_inches="tight")
-    if show_plots:
-        plt.show()
-    plt.close(figure)
 
 
 def _open_vna(args: argparse.Namespace):
@@ -172,12 +166,7 @@ def run_interactive(args: argparse.Namespace) -> None:
     output_root = args.output_root.resolve()
     touchstone_directory = output_root / "results" / "touchstone-files"
     s11_plot_directory = output_root / "results" / "s11-plots"
-    smith_chart_directory = output_root / "results" / "smith-charts"
-    for directory in (
-        touchstone_directory,
-        s11_plot_directory,
-        smith_chart_directory,
-    ):
+    for directory in (touchstone_directory, s11_plot_directory):
         directory.mkdir(parents=True, exist_ok=True)
 
     confirmation = input(
@@ -207,7 +196,6 @@ def run_interactive(args: argparse.Namespace) -> None:
                     stop_hz=args.stop_hz,
                     touchstone_directory=touchstone_directory,
                     s11_plot_directory=s11_plot_directory,
-                    smith_chart_directory=smith_chart_directory,
                     show_plots=not args.no_show,
                 )
 

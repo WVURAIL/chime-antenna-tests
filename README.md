@@ -5,14 +5,13 @@ S11 shows how much of a signal an antenna reflects at each frequency.
 
 ## Results
 
-There are 554 measurements, and each covers 10 MHz to 2 GHz. Of these, 545 are of 252 numbered antennas, each with both ports measured. Eight are tests with covered antennas. For the last one, `testagain`, nobody noted the antenna.
+There are 553 measurements, and each covers 10 MHz to 2 GHz. Of these, 545 are of 252 numbered antennas, each with both ports measured. The other eight are tests with covered antennas: `Covered_1` to `Covered_4`, also with both ports.
 Names with `Retest`, `(2)` or `H2`, and names without the `H` after the number, are measurements of their own.
 
 | Folder | What it holds |
 | --- | --- |
 | [results/touchstone-files](results/touchstone-files/) | The measurements: one `.s1p` file for each port, such as `ANT1342H_P1.s1p` for port 1 of antenna 1342H |
 | [results/s11-plots](results/s11-plots/) | Plots of S11 in dB, for some of them |
-| [results/smith-charts](results/smith-charts/) | Smith charts, for some of them |
 
 The file for port 2 of ANT1481H was already damaged in 2021, so only its S11 plot is here.
 Many of the older plots say dBm on the axis. The values are in dB.
@@ -29,19 +28,26 @@ antenna.plot_s_db()
 
 | Script | What it does |
 | --- | --- |
-| [scripts/measure_s11.py](scripts/measure_s11.py) | Measures S11 of both ports of an antenna and saves the files and plots in `results` |
-| [scripts/measure_two_port_s_parameters.py](scripts/measure_two_port_s_parameters.py) | Measures all four S-parameters of an amplifier |
+| [scripts/measure_s11.py](scripts/measure_s11.py) | Measures S11 of both ports of an antenna and saves the measurements and S11 plots in `results` |
 | [scripts/compare_measurements.py](scripts/compare_measurements.py) | Plots any number of measurements together |
-| [scripts/draw_plots.py](scripts/draw_plots.py) | Draws the S11 plot and the Smith chart of a measurement again |
+| [scripts/draw_plots.py](scripts/draw_plots.py) | Draws the S11 plot of a measurement again. With `--smith-dir`, it also draws a Smith chart |
 | [scripts/check_results.py](scripts/check_results.py) | Finds damaged, incomplete and duplicate files in `results` |
 
-`python <script> --help` lists the options. For other bench scripts, see [rf-bench-scripts](https://github.com/WVURAIL/rf-bench-scripts).
+`python <script> --help` lists the options of the first three. To measure an amplifier, or for other scripts for bench instruments, see [rf-bench-scripts](https://github.com/WVURAIL/rf-bench-scripts).
 
 Install Python 3.12 or newer, the packages, and a VISA library for the analyzer, such as [Keysight IO Libraries](https://www.keysight.com/us/en/lib/software-detail/computer-software/io-libraries-suite-downloads-2175637.html):
 
 ```sh
 python -m pip install -r requirements.txt
 ```
+
+For example, to draw both plots of one measurement in a new folder called `charts`:
+
+```sh
+python scripts/draw_plots.py results/touchstone-files/ANT1342H_P1.s1p --s11-dir charts --smith-dir charts
+```
+
+Pranav Sanghavi and Joseph Shepard wrote the first version of `measure_s11.py` in 2021. Kholoud Khairy and Kevin Bandura also worked on it.
 
 ## Measure an antenna
 
