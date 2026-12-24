@@ -1,0 +1,31 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Check the results
+        run: python scripts/check_results.py
+
+      - name: Test the scripts without an analyzer
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python -m pip install --requirement requirements.txt
+          python -m unittest discover -s tests
+
+      # Error-level checks only: syntax errors and undefined names.
+      - name: Check for syntax errors and undefined names
+        run: |
+          python -m pip install flake8
+          flake8 scripts tests --count --select=E9,F63,F7,F82 --show-source --statistics
