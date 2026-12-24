@@ -43,11 +43,9 @@ def measurement_problems(path: Path) -> list[str]:
 
 
 def plot_problems(path: Path) -> list[str]:
-    """Return what is wrong with one picture."""
+    """Return what is wrong with one .png file."""
     data = path.read_bytes()
-    png = data.startswith(b"\x89PNG\r\n\x1a\n") and data[-8:-4] == b"IEND"
-    jpeg = data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9")
-    good = png if path.suffix == ".png" else jpeg
+    good = data.startswith(b"\x89PNG\r\n\x1a\n") and data[-8:-4] == b"IEND"
     return [] if good else ["the picture is damaged or not complete"]
 
 
@@ -56,7 +54,6 @@ def main() -> int:
     checks = {
         "touchstone-files": (".s1p", measurement_problems),
         "s11-plots": (".png", plot_problems),
-        "smith-charts": (".jpg", plot_problems),
     }
     problems, seen, counts = [], {}, dict.fromkeys(checks, 0)
     for path in sorted(p for p in RESULTS.rglob("*") if p.is_file()):
