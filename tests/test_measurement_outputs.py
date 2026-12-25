@@ -111,7 +111,7 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(read, [traces, traces * 2])
 
     def test_the_keysight_library_on_linux_is_used(self):
-        library, exists = "/opt/keysight/iolibs/libktvisa32.so", Path.exists
+        library, exists = str(Path("/opt/keysight/iolibs/libktvisa32.so")), Path.exists
         with mock.patch.object(Path, "exists", lambda path, **k: str(path) == library or exists(path, **k)):
             _, opened = self.measure(["y", "ANT1", "", "", "0"])
         self.assertEqual(opened[0], (library,))
