@@ -33,7 +33,7 @@ antenna.plot_s_db()
 | [scripts/draw_plots.py](scripts/draw_plots.py) | Draws the S11 plot of a measurement again. With `--smith-dir`, it also draws a Smith chart |
 | [scripts/check_results.py](scripts/check_results.py) | Finds damaged, incomplete and duplicate files in `results` |
 
-`python <script> --help` lists the options of the first three. To measure an amplifier, or for other scripts for bench instruments, see [rf-bench-scripts](https://github.com/WVURAIL/rf-bench-scripts/tree/fixes).
+`python <script> --help` lists the options of the first three. To measure an amplifier, or for other scripts for bench instruments, see [rf-bench-scripts](https://github.com/WVURAIL/rf-bench-scripts).
 
 Install Python 3.12 or newer, the packages, and a VISA library for the analyzer, such as [Keysight IO Libraries](https://www.keysight.com/us/en/lib/software-detail/computer-software/io-libraries-suite-downloads-2175637.html):
 
