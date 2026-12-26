@@ -1,0 +1,5 @@
+# Packages for the scripts. The analyzer also needs a VISA library (see README.md).
+matplotlib>=3.6,<4
+numpy>=1.23,<3
+PyVISA>=1.13,<2
+scikit-rf>=0.29,<3
